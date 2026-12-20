@@ -51,21 +51,6 @@
   .view.active{display:block}
   @keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-  .announce{margin-top:78px;padding:0 24px;max-width:var(--maxw);margin-left:auto;margin-right:auto}
-  .announce table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#111,#070707);box-shadow:0 0 0 1px rgba(255,255,255,.04),0 18px 50px rgba(0,0,0,.6);position:relative}
-  .announce table::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.12),transparent 55%);pointer-events:none}
-  .announce td{vertical-align:middle}
-  .announce .badge-cell{width:1%;white-space:nowrap;padding:20px 22px;border-right:1px solid var(--line-2)}
-  .announce .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:#fff;color:#000;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 0 24px rgba(255,255,255,.35)}
-  .announce .badge .spark{width:7px;height:7px;border-radius:50%;background:#000;animation:pulse2 1.4s infinite}
-  @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.25}}
-  .announce .msg-cell{padding:18px 22px;position:relative}
-  .announce .msg-cell strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;margin-bottom:2px}
-  .announce .msg-cell span{font-size:13px;color:var(--muted)}
-  .announce .cta-cell{width:1%;white-space:nowrap;padding:18px 22px}
-  .announce .cta-cell a{display:inline-block;padding:11px 22px;border-radius:999px;background:#fff;color:#000;font-weight:800;font-size:13px;text-decoration:none;transition:transform .15s,box-shadow .15s}
-  .announce .cta-cell a:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,255,255,.3)}
-
   header.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px;position:relative}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
   .eyebrow .live{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
@@ -262,11 +247,6 @@
     nav{padding:14px 18px}
     .nav-links{display:none}
     section{padding:80px 18px}
-    .announce{padding:0 18px}
-    .announce table,.announce tbody,.announce tr,.announce td{display:block;width:100%}
-    .announce .badge-cell{border-right:none;border-bottom:1px solid var(--line-2);text-align:center}
-    .announce .msg-cell{text-align:center}
-    .announce .cta-cell{text-align:center;padding-top:0}
     .rcpt-meta{grid-template-columns:1fr}
     .rcpt-footer{flex-direction:column;align-items:flex-start}
     .bottom-nav{display:flex}
@@ -307,19 +287,6 @@
 </nav>
 
 <div class="view active" id="view-home">
-  <div class="announce">
-    <table role="presentation">
-      <tr>
-        <td class="badge-cell"><span class="badge"><span class="spark"></span>Announcement</span></td>
-        <td class="msg-cell">
-          <strong>🎉 First customer gets a FREE pilot service</strong>
-          <span>One spot only — first come, first served. Message now to claim it.</span>
-        </td>
-        <td class="cta-cell"><a href="#" data-goto="order">Claim Free Pilot</a></td>
-      </tr>
-    </table>
-  </div>
-
   <header class="hero">
     <span class="eyebrow"><span class="live"></span> Multiplayer Rank Pilot · Open</span>
     <h1>RANK UP.<br><span class="outline">NO GRIND.</span></h1>
