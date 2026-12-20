@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reux Lan — CODM MP Rank Pilot</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050505'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='40' fill='%23ffffff'%3ER%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#050505; --panel:#0c0c0c; --panel-2:#101010;
+    --line:#1e1e1e; --line-2:#2c2c2c;
+    --text:#f5f5f5; --muted:#8a8a8a; --white:#fff;
+    --radius:14px; --maxw:1180px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:74px}
+  ::selection{background:#fff;color:#000}
+
+  #loader{position:fixed;inset:0;z-index:9999;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .7s ease,visibility .7s ease}
+  #loader.hide{opacity:0;visibility:hidden}
+  .loader-mark{width:96px;height:96px;position:relative}
+  .loader-mark svg{width:100%;height:100%;display:block}
+  .loader-mark .r-letter{font-family:'Arial Black',Arial,sans-serif;font-weight:900;font-size:44px;fill:#fff;opacity:0;animation:rReveal 1.4s ease forwards}
+  @keyframes rReveal{0%{opacity:0;transform:translateY(14px)}55%{opacity:1;transform:translateY(0)}100%{opacity:1}}
+  .loader-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#fff;border-right-color:rgba(255,255,255,.35);animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader-bar{width:180px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;position:relative}
+  .loader-bar::after{content:"";position:absolute;top:0;left:0;height:100%;width:40%;background:#fff;border-radius:2px;animation:slide 1.2s ease-in-out infinite}
+  @keyframes slide{0%{left:-40%}100%{left:100%}}
+  .loader-text{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);animation:fadePulse 1.6s ease-in-out infinite}
+  @keyframes fadePulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+  .bg-grid{position:fixed;inset:0;z-index:-2;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 75%)}
+  .bg-glow{position:fixed;top:-300px;left:50%;transform:translateX(-50%);width:900px;height:600px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,255,255,.10),transparent 65%);filter:blur(40px)}
+
+  .brand-mark{width:34px;height:34px;display:inline-block;flex-shrink:0}
+  .brand-mark svg{width:100%;height:100%;display:block}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 32px;background:rgba(5,5,5,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:19px;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+  .nav-links{display:flex;gap:26px;align-items:center}
+  .nav-links a,.nav-links button{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;transition:color .2s;background:none;border:none;cursor:pointer;font-family:inherit}
+  .nav-links a:hover,.nav-links button:hover{color:#fff}
+  .nav-links button.active{color:#fff;position:relative}
+  .nav-links button.active::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:#fff;border-radius:2px}
+  .nav-cta{padding:9px 20px;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:13px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,.25)}
+
+  .view{display:none;animation:viewIn .5s ease}
+  .view.active{display:block}
+  @keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .announce{margin-top:78px;padding:0 24px;max-width:var(--maxw);margin-left:auto;margin-right:auto}
+  .announce table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#111,#070707);box-shadow:0 0 0 1px rgba(255,255,255,.04),0 18px 50px rgba(0,0,0,.6);position:relative}
+  .announce table::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 0%,rgba(255,255,255,.12),transparent 55%);pointer-events:none}
+  .announce td{vertical-align:middle}
+  .announce .badge-cell{width:1%;white-space:nowrap;padding:20px 22px;border-right:1px solid var(--line-2)}
+  .announce .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;background:#fff;color:#000;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;box-shadow:0 0 24px rgba(255,255,255,.35)}
+  .announce .badge .spark{width:7px;height:7px;border-radius:50%;background:#000;animation:pulse2 1.4s infinite}
+  @keyframes pulse2{0%,100%{opacity:1}50%{opacity:.25}}
+  .announce .msg-cell{padding:18px 22px;position:relative}
+  .announce .msg-cell strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;margin-bottom:2px}
+  .announce .msg-cell span{font-size:13px;color:var(--muted)}
+  .announce .cta-cell{width:1%;white-space:nowrap;padding:18px 22px}
+  .announce .cta-cell a{display:inline-block;padding:11px 22px;border-radius:999px;background:#fff;color:#000;font-weight:800;font-size:13px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+  .announce .cta-cell a:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(255,255,255,.3)}
+
+  header.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 60px;position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.03);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:28px}
+  .eyebrow .live{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,255,255,.4)}50%{opacity:.4;box-shadow:0 0 0 6px rgba(255,255,255,0)}}
+  h1{font-size:clamp(48px,9vw,110px);font-weight:900;letter-spacing:-4px;line-height:.95;margin-bottom:26px}
+  h1 .outline{color:transparent;-webkit-text-stroke:2px #fff}
+  .hero-sub{max-width:620px;color:var(--muted);font-size:17px;margin-bottom:40px}
+  .hero-sub strong{color:#fff;font-weight:600}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .btn{padding:15px 32px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:none;transition:transform .15s,box-shadow .15s,background .2s;font-family:inherit}
+  .btn-primary{background:#fff;color:#000}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,255,255,.28)}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid var(--line-2)}
+  .btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.05)}
+
+  section{padding:100px 24px;max-width:var(--maxw);margin:0 auto}
+  .section-head{margin-bottom:56px}
+  .section-tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:block}
+  .section-title{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-1.5px;line-height:1.05}
+  .section-desc{color:var(--muted);max-width:560px;margin-top:16px;font-size:16px}
+
+  .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .price-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px;position:relative;overflow:hidden;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column}
+  .price-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.06),transparent 60%);opacity:0;transition:opacity .3s}
+  .price-card:hover{transform:translateY(-6px);border-color:var(--line-2);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+  .price-card:hover::before{opacity:1}
+  .price-card.featured{border-color:#fff;background:linear-gradient(180deg,#151515,#0a0a0a)}
+  .price-card.featured::after{content:"MOST PICKED";position:absolute;top:18px;right:18px;font-size:10px;letter-spacing:1.5px;font-weight:800;background:#fff;color:#000;padding:4px 10px;border-radius:999px}
+  .tier{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .price{font-size:48px;font-weight:900;letter-spacing:-2px;margin-bottom:6px}
+  .price small{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .price-sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+  .price-features{list-style:none;margin-bottom:28px;flex-grow:1}
+  .price-features li{font-size:14px;padding:9px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+  .price-features li:last-child{border-bottom:none}
+  .price-features li::before{content:"→";color:#fff;font-weight:700;font-size:13px}
+  .price-card .btn{width:100%;text-align:center;display:block}
+
+  .steps,.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .step,.why-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;transition:border-color .25s,transform .25s}
+  .step:hover,.why-card:hover{border-color:var(--line-2);transform:translateY(-4px)}
+  .step-num{font-size:13px;font-weight:800;color:var(--muted);letter-spacing:2px;margin-bottom:16px}
+  .step h3,.why-card h3{font-size:19px;font-weight:700;margin-bottom:10px;letter-spacing:-.3px}
+  .step p,.why-card p{color:var(--muted);font-size:14px}
+  .why-icon{width:44px;height:44px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px}
+
+  .info-socials{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .social-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;transition:transform .25s,border-color .25s,background .25s}
+  .social-card:hover{transform:translateY(-4px);border-color:#fff;background:var(--panel-2)}
+  .social-icon{width:52px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .social-icon svg{width:26px;height:26px;fill:#050505}
+  .social-card .name{font-size:17px;font-weight:800;letter-spacing:-.2px}
+  .social-card .handle{font-size:13px;color:var(--muted);margin-top:2px}
+
+  footer{border-top:1px solid var(--line);padding:40px 32px;text-align:center;color:var(--muted);font-size:13px}
+  footer .logo{justify-content:center;margin-bottom:14px;display:flex}
+  footer .socials{display:flex;gap:14px;justify-content:center;margin-bottom:16px}
+  footer .socials a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:1px solid var(--line-2);transition:background .2s,border-color .2s,transform .15s}
+  footer .socials a:hover{background:rgba(255,255,255,.12);border-color:#fff;transform:translateY(-2px)}
+  footer .socials svg{width:18px;height:18px;fill:#fff}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:#fff}
+
+  .order-wrap{max-width:720px;margin:0 auto;padding-top:110px}
+  .order-card{background:#0e0e0e;border:1px solid #1c1c1c;border-radius:18px;padding:34px 30px;position:relative;overflow:hidden}
+  .order-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,rgba(255,255,255,.05),transparent 55%);pointer-events:none}
+  .order-card-inner{position:relative;z-index:1}
+  .order-title{font-size:34px;font-weight:900;letter-spacing:-1.5px;margin-bottom:10px}
+  .order-sub{color:var(--muted);font-size:15px;margin-bottom:28px}
+  .ord-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+  .ord-total-row .lbl{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#fff;font-weight:800}
+  .ord-total-row .val{font-size:30px;font-weight:900;letter-spacing:-1px}
+  .ord-field{margin-bottom:22px}
+  .ord-field label{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:700}
+  .ord-field input,.ord-field textarea,.ord-field select{width:100%;padding:14px 16px;background:#0a0a0a;border:1px solid #2a2a2a;border-radius:8px;color:#fff;font-size:15px;font-family:inherit;outline:none;transition:border-color .2s,box-shadow .2s}
+  .ord-field textarea{min-height:100px;resize:vertical}
+  .ord-field input:focus,.ord-field textarea:focus,.ord-field select:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+  .ord-field input::placeholder,.ord-field textarea::placeholder{color:#555}
+  .ord-field select option{background:#0a0a0a;color:#fff}
+
+  .plan-picker{display:grid;grid-template-columns:1fr;gap:10px}
+  .plan-opt{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:8px;background:#0a0a0a;border:1px solid #2a2a2a;cursor:pointer;transition:border-color .2s,background .2s}
+  .plan-opt:hover{border-color:#555}
+  .plan-opt.selected{border-color:#fff;background:#151515}
+  .plan-opt .p-name{font-size:14px;font-weight:700}
+  .plan-opt .p-price{font-size:14px;font-weight:800;color:#fff}
+
+  .diamond-sep{position:relative;height:1px;background:#1c1c1c;margin:30px 0}
+  .diamond-sep::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:#555;transform:translate(-50%,-50%) rotate(45deg)}
+
+  .step-head{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .step-title{font-size:26px;font-weight:900;letter-spacing:-1px;margin-bottom:12px}
+  .step-desc{color:var(--muted);font-size:15px;margin-bottom:22px}
+
+  .pay-methods{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+  .pay-option{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:10px;background:#111;border:1px solid #232323;cursor:pointer;transition:border-color .2s,background .2s;font-weight:700;font-size:15px}
+  .pay-option:hover{border-color:#444}
+  .pay-option.selected{border-color:#fff;background:#161616}
+  .pay-option .gcash-logo{width:36px;height:36px;border-radius:8px;background:#1a6bff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex-shrink:0}
+  .pay-option .chev{margin-left:auto;color:#555;font-size:18px;transition:transform .2s}
+  .pay-option.selected .chev{color:#fff;transform:rotate(90deg)}
+
+  .gcash-panel{display:none;border:1px solid #2a2a2a;border-radius:12px;background:#0b0b0b;padding:22px;margin-bottom:8px}
+  .gcash-panel.open{display:block;animation:viewIn .35s ease}
+  .gcash-panel h4{font-size:15px;font-weight:700;margin-bottom:18px;line-height:1.5}
+  .gcash-qr{background:#1a6bff;border-radius:10px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;margin-bottom:14px}
+  .gcash-qr .qr-box{background:#fff;border-radius:10px;padding:14px;width:230px}
+  .gcash-qr .qr-box img,.gcash-qr .qr-box canvas{width:100%;display:block;border-radius:4px}
+  .gcash-qr .qr-name{color:#fff;font-weight:900;font-size:18px;letter-spacing:1px}
+  .gcash-qr .qr-sub{color:rgba(255,255,255,.75);font-size:11px;letter-spacing:1px}
+  .qr-hint{text-align:center;color:var(--muted);font-size:13px;margin-bottom:18px}
+  .gcash-meta{margin-bottom:16px}
+  .gcash-meta .k{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:3px}
+  .gcash-meta .v{font-size:18px;font-weight:800;margin-bottom:14px;letter-spacing:-.3px}
+  .copy-btn{display:inline-block;padding:11px 20px;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;font-size:12px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+  .copy-btn:hover{background:#fff;color:#000}
+
+  .warn-box{background:#2a1810;border:1px solid #5a2e1c;border-radius:8px;padding:18px 20px;margin-bottom:20px;color:#ffb58a;font-size:14px;line-height:1.6}
+  .warn-box strong{color:#ffd0b3;font-weight:800}
+  .check-box{background:#0e1a12;border:1px solid #1e3a28;border-radius:10px;padding:20px 22px;margin-bottom:22px}
+  .check-box .check-title{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8fe0aa;font-weight:800;margin-bottom:14px}
+  .check-box ol{list-style:none;counter-reset:ck;padding:0}
+  .check-box ol li{counter-increment:ck;position:relative;padding-left:28px;margin-bottom:10px;font-size:14px;line-height:1.55}
+  .check-box ol li::before{content:counter(ck) ".";position:absolute;left:0;top:0;font-weight:800;color:#fff}
+  .check-box .foot-note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
+
+  .upload-field{border:1px solid #2a2a2a;border-radius:8px;padding:18px;background:#0a0a0a;margin-bottom:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .upload-field label.file-btn{display:inline-block;padding:11px 20px;border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;font-size:12px;letter-spacing:1.5px;font-weight:800;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s}
+  .upload-field label.file-btn:hover{background:#fff;color:#000}
+  .upload-field input[type=file]{display:none}
+  .upload-field .file-name{font-size:14px;color:var(--muted)}
+  .upload-field .file-name.chosen{color:#fff;font-weight:600}
+
+  .agree-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:20px;font-size:14px;line-height:1.5;color:#e0e0e0}
+  .agree-row input[type=checkbox]{width:20px;height:20px;accent-color:#fff;flex-shrink:0;margin-top:2px;cursor:pointer}
+
+  .validate-list{list-style:none;margin-bottom:22px}
+  .validate-list li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);margin-bottom:9px}
+  .validate-list li .diamond{width:11px;height:11px;border:1px solid #555;transform:rotate(45deg);flex-shrink:0;transition:all .2s}
+  .validate-list li.done{color:#fff}
+  .validate-list li.done .diamond{background:#fff;border-color:#fff}
+
+  .send-order-btn{width:100%;padding:17px;border:none;border-radius:8px;background:#2a2a2a;color:#6a6a6a;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;cursor:not-allowed;transition:all .2s;font-family:inherit}
+  .send-order-btn.ready{background:#fff;color:#000;cursor:pointer}
+  .send-order-btn.ready:hover{box-shadow:0 10px 30px rgba(255,255,255,.28);transform:translateY(-1px)}
+
+  .receipt-output{display:none;margin-top:40px}
+  .receipt-output.show{display:block}
+
+  .receipt-stage{background:#000;border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:20px}
+  .receipt{background:#050505;border:1px solid #161616;border-radius:6px;padding:34px 30px 26px;position:relative;color:#fff;overflow:hidden}
+  .receipt::before,.receipt::after,.receipt .corner-bl,.receipt .corner-br{content:"";position:absolute;width:26px;height:26px;border-color:#fff;border-style:solid;border-width:0;opacity:.85}
+  .receipt::before{top:10px;left:10px;border-top-width:2px;border-left-width:2px}
+  .receipt::after{top:10px;right:10px;border-top-width:2px;border-right-width:2px}
+  .receipt .corner-bl{bottom:10px;left:10px;border-bottom-width:2px;border-left-width:2px}
+  .receipt .corner-br{bottom:10px;right:10px;border-bottom-width:2px;border-right-width:2px}
+  .rcpt-head{text-align:center;padding-bottom:18px}
+  .rcpt-brand-icon{width:44px;height:44px;margin:0 auto 14px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#050505;font-family:'Arial Black',Arial,sans-serif}
+  .rcpt-brand-name{font-size:20px;font-weight:900;letter-spacing:4px;text-transform:uppercase}
+  .rcpt-divider{position:relative;height:1px;background:#1c1c1c;margin:18px 0}
+  .rcpt-divider::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;background:#fff;transform:translate(-50%,-50%) rotate(45deg)}
+  .rcpt-status{text-align:center;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#c9c9c9;margin:22px 0 14px;font-weight:700}
+  .rcpt-ref{width:max-content;margin:0 auto 22px;border:1px solid #333;padding:11px 26px;font-size:15px;letter-spacing:2px;color:#e8e8e8;font-family:'Courier New',monospace;border-radius:3px}
+  .rcpt-table{width:100%;border-collapse:collapse;margin-top:8px}
+  .rcpt-table thead th{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a7a7a;font-weight:700;text-align:left;padding:0 0 10px;border-bottom:1px solid #2a2a2a}
+  .rcpt-table thead th:last-child{text-align:right}
+  .rcpt-table tbody td{padding:14px 0;font-size:14px;border-bottom:1px solid #141414}
+  .rcpt-table tbody td:first-child{color:#cfcfcf;width:44px;font-family:'Courier New',monospace}
+  .rcpt-table tbody td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .rcpt-total{margin-top:22px;background:#0d0d0d;border:1px solid #1a1a1a;border-left:3px solid #fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+  .rcpt-total .lbl{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#7a7a7a;font-weight:700}
+  .rcpt-total .val{font-size:28px;font-weight:900;letter-spacing:-.5px;font-family:'Courier New',monospace}
+  .rcpt-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-top:26px}
+  .rcpt-meta .k{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a7a7a;font-weight:700;margin-bottom:4px}
+  .rcpt-meta .v{font-size:14px;color:#f0f0f0;word-break:break-word}
+  .rcpt-footer{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:34px;padding-top:16px;border-top:1px solid #141414}
+  .rcpt-footer .left{font-size:12px;color:#8a8a8a;line-height:1.6}
+  .rcpt-footer .left strong{display:block;color:#d0d0d0;font-weight:600}
+  .rcpt-footer .right{font-size:13px;color:#fff;font-weight:700;letter-spacing:1px;white-space:nowrap}
+  .receipt-tools{display:flex;gap:12px;flex-wrap:wrap}
+  .receipt-tools .btn{flex:1;min-width:140px;text-align:center}
+
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;display:none;background:rgba(5,5,5,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 8px;gap:4px}
+  .bottom-nav button{flex:1;background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:7px 4px;border-radius:10px;cursor:pointer;font-family:inherit;transition:color .2s,background .2s}
+  .bottom-nav button svg{width:20px;height:20px;fill:currentColor}
+  .bottom-nav button.active{color:#fff}
+  .bottom-nav button.cta{background:#fff;color:#000;margin-left:4px}
+  .bottom-nav button.cta svg{fill:#000}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:720px){
+    nav{padding:14px 18px}
+    .nav-links{display:none}
+    section{padding:80px 18px}
+    .announce{padding:0 18px}
+    .announce table,.announce tbody,.announce tr,.announce td{display:block;width:100%}
+    .announce .badge-cell{border-right:none;border-bottom:1px solid var(--line-2);text-align:center}
+    .announce .msg-cell{text-align:center}
+    .announce .cta-cell{text-align:center;padding-top:0}
+    .rcpt-meta{grid-template-columns:1fr}
+    .rcpt-footer{flex-direction:column;align-items:flex-start}
+    .bottom-nav{display:flex}
+    .order-wrap{padding-top:96px}
+    .order-card{padding:26px 20px}
+    .order-title{font-size:28px}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-mark">
+    <div class="loader-ring"></div>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="50" text-anchor="middle" dominant-baseline="central" class="r-letter">R</text></svg>
+  </div>
+  <div class="loader-bar"></div>
+  <div class="loader-text">Loading Reux Lan</div>
+</div>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="logo">
+    <span class="brand-mark">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="40" fill="#050505">R</text></svg>
+    </span>
+    REUX LAN
+  </div>
+  <div class="nav-links">
+    <button data-view="home" class="active">Home</button>
+    <button data-view="pricing">Pricing</button>
+    <button data-view="order">Order</button>
+    <button data-view="info">Info</button>
+    <a href="#" class="nav-cta" data-goto="order">Book a Pilot</a>
+  </div>
+</nav>
+
+<div class="view active" id="view-home">
+  <div class="announce">
+    <table role="presentation">
+      <tr>
+        <td class="badge-cell"><span class="badge"><span class="spark"></span>Announcement</span></td>
+        <td class="msg-cell">
+          <strong>🎉 First customer gets a FREE pilot service</strong>
+          <span>One spot only — first come, first served. Message now to claim it.</span>
+        </td>
+        <td class="cta-cell"><a href="#" data-goto="order">Claim Free Pilot</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <header class="hero">
+    <span class="eyebrow"><span class="live"></span> Multiplayer Rank Pilot · Open</span>
+    <h1>RANK UP.<br><span class="outline">NO GRIND.</span></h1>
+    <p class="hero-sub">Gamer and streamer <strong>Reux Lan</strong> climbing <strong>Call of Duty Mobile</strong> multiplayer ranks for you — clean, manual, and on your schedule.</p>
+    <div class="hero-actions">
+      <a href="#" data-goto="pricing" class="btn btn-primary">View Pricing</a>
+      <a href="#" data-goto="order" class="btn btn-ghost">Order Now</a>
+    </div>
+  </header>
+
+  <section id="process">
+    <div class="section-head reveal">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">Four steps. Zero hassle.</h2>
+      <p class="section-desc">From first message to final rank — the whole climb is handled cleanly.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="step-num">01</div><h3>Pick Your Plan</h3><p>Choose a rank tier from the Pricing tab and hit Order.</p></div>
+      <div class="step reveal"><div class="step-num">02</div><h3>Fill the Form</h3><p>Name, UID, IGN and your preferred platform. That's all.</p></div>
+      <div class="step reveal"><div class="step-num">03</div><h3>Pay via GCash</h3><p>Scan the QR or send to the number shown. Keep the receipt.</p></div>
+      <div class="step reveal"><div class="step-num">04</div><h3>Rank Up Delivered</h3><p>Live updates during the climb, then your target rank. Done.</p></div>
+    </div>
+  </section>
+
+  <section id="why">
+    <div class="section-head reveal">
+      <span class="section-tag">Why Reux Lan</span>
+      <h2 class="section-title">Straightforward piloting.</h2>
+      <p class="section-desc">No bots. No scripts. Just real gameplay on your account.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal"><div class="why-icon">◈</div><h3>Manual Play</h3><p>Every match is played by hand. No cheats, no hacks, no scripts.</p></div>
+      <div class="why-card reveal"><div class="why-icon">⚡</div><h3>Fast Turnaround</h3><p>Most climbs finish within the stated window. Rush options available.</p></div>
+      <div class="why-card reveal"><div class="why-icon">◉</div><h3>Live Updates</h3><p>You get progress pings during the climb — never left wondering.</p></div>
+      <div class="why-card reveal"><div class="why-icon">✦</div><h3>Secure Handling</h3><p>Credentials handled through agreed channels, never stored or shared.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="logo">
+      <span class="brand-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="40" fill="#050505">R</text></svg>
+      </span>
+      REUX LAN
+    </div>
+    <div class="socials">
+      <a href="https://www.tiktok.com/@kyrah.baddie?_r=1&_t=ZS-9CNSBKV2e9Q" target="_blank" rel="noopener" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+      </a>
+      <a href="https://t.me/reuxlan" target="_blank" rel="noopener" aria-label="Telegram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.5 2.7 11.7c-1 .4-1 1.8.1 2.2l4.8 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 5 3.7c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.7-1.9-1.8-1.5zM9.5 14.3l-.4 4.3-1.3-4.1 9.7-6.1-8 5.9z"/></svg>
+      </a>
+      <a href="https://wa.me/639913652057" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+      </a>
+    </div>
+    <p>© <span class="yr"></span> Reux Lan · CODM Multiplayer Rank Pilot · Not affiliated with Activision.</p>
+  </footer>
+</div>
+
+<div class="view" id="view-pricing">
+  <section style="padding-top:140px">
+    <div class="section-head">
+      <span class="section-tag">Pricing</span>
+      <h2 class="section-title">Clean. Honest. Per rank.</h2>
+      <p class="section-desc">Multiplayer rank pilot only. Pick a tier and order — the receipt and handoff happen on the next screen.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="tier">Tier 01</div>
+        <div class="price">₱150<small>/ rank</small></div>
+        <div class="price-sub">Pro 1 → Master 1</div>
+        <ul class="price-features"><li>Manual MP play</li><li>Progress updates</li><li>Safe & secure</li><li>24h turnaround</li></ul>
+        <button class="btn btn-ghost" data-plan="Tier 01 — Pro 1 to Master 1" data-price="150">Order Tier 01</button>
+      </div>
+      <div class="price-card featured">
+        <div class="tier">Tier 02</div>
+        <div class="price">₱300<small>/ rank</small></div>
+        <div class="price-sub">Master 1 → Grandmaster 1</div>
+        <ul class="price-features"><li>Manual MP play</li><li>Live progress updates</li><li>Priority queue</li><li>12h turnaround</li><li>Dedicated support</li></ul>
+        <button class="btn btn-primary" data-plan="Tier 02 — Master 1 to Grandmaster 1" data-price="300">Order Tier 02</button>
+      </div>
+      <div class="price-card">
+        <div class="tier">Tier 03</div>
+        <div class="price">₱500<small>/ rank</small></div>
+        <div class="price-sub">Grandmaster 1 → Legendary</div>
+        <ul class="price-features"><li>Manual MP play</li><li>Live progress updates</li><li>Top priority queue</li><li>Flexible schedule</li><li>Dedicated support</li></ul>
+        <button class="btn btn-ghost" data-plan="Tier 03 — Grandmaster 1 to Legendary" data-price="500">Order Tier 03</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="view" id="view-order">
+  <div class="order-wrap">
+    <div class="order-card">
+      <div class="order-card-inner">
+
+        <div class="order-title">Order details</div>
+        <p class="order-sub" id="cartStatus">Your cart is empty.</p>
+
+        <div class="ord-total-row">
+          <div class="lbl">TOTAL</div>
+          <div class="val" id="orderTotal">₱0</div>
+        </div>
+
+        <div class="ord-field">
+          <label>Select rank / plan</label>
+          <div class="plan-picker" id="planPicker">
+            <div class="plan-opt" data-plan="Tier 01 — Pro 1 to Master 1" data-price="150">
+              <span class="p-name">Tier 01 — Pro 1 → Master 1</span><span class="p-price">₱150</span>
+            </div>
+            <div class="plan-opt" data-plan="Tier 02 — Master 1 to Grandmaster 1" data-price="300">
+              <span class="p-name">Tier 02 — Master 1 → Grandmaster 1</span><span class="p-price">₱300</span>
+            </div>
+            <div class="plan-opt" data-plan="Tier 03 — Grandmaster 1 to Legendary" data-price="500">
+              <span class="p-name">Tier 03 — Grandmaster 1 → Legendary</span><span class="p-price">₱500</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ord-field">
+          <label for="fName">Full name</label>
+          <input id="fName" type="text" placeholder="Your real name" autocomplete="off">
+        </div>
+
+        <div class="ord-field">
+          <label for="fUid">CODM UID</label>
+          <input id="fUid" type="text" placeholder="e.g. 6712345678901234" autocomplete="off">
+        </div>
+
+        <div class="ord-field">
+          <label for="fIgn">In-game name (IGN)</label>
+          <input id="fIgn" type="text" placeholder="e.g. ReuxFan01" autocomplete="off">
+        </div>
+
+        <div class="ord-field">
+          <label for="fPlatform">Send order to</label>
+          <select id="fPlatform">
+            <option value="telegram">Telegram</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+        </div>
+
+        <div class="ord-field">
+          <label for="fNote">Note (optional)</label>
+          <textarea id="fNote" placeholder="Anything we should know"></textarea>
+        </div>
+
+        <div class="diamond-sep"></div>
+
+        <div class="step-head">STEP 1 · PAY FIRST</div>
+        <div class="step-title">How are you paying?</div>
+        <p class="step-desc">GCash only. Send the exact total to the account below, then screenshot your receipt.</p>
+
+        <div class="pay-methods">
+          <div class="pay-option selected" id="payGcash">
+            <span class="gcash-logo">G</span>
+            <span>GCash</span>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="gcash-panel open" id="gcashPanel">
+          <h4>Send the exact total to this GCash account</h4>
+          <div class="gcash-qr">
+            <a href="gcash.png" target="_blank" rel="noopener" class="qr-box" style="display:block;padding:0;background:transparent;">
+              <img src="gcash.png" alt="Reux Lan GCash QR" style="width:100%;display:block;border-radius:8px;">
+            </a>
+          </div>
+          <div class="qr-hint">Tap the QR to open it full size</div>
+          <div class="gcash-meta">
+            <div class="k">Account name</div>
+            <div class="v">MA***N F.</div>
+            <div class="k">Shows as</div>
+            <div class="v">REUX LAN</div>
+          </div>
+          <button class="copy-btn" id="btnCopyNumber">Copy Number</button>
+        </div>
+
+        <div class="diamond-sep"></div>
+
+        <div class="step-head">STEP 2 · SEND YOUR RECEIPT</div>
+        <div class="step-title">Attach your proof of payment</div>
+
+        <div class="warn-box">
+          <strong>No fake receipts.</strong> Every receipt is fingerprinted. Send one that has already been used and the order is blocked on the spot.
+        </div>
+
+        <div class="check-box">
+          <div class="check-title">Check these five before you attach</div>
+          <ol>
+            <li>The whole receipt is visible, nothing cut off</li>
+            <li>The amount reads exactly <strong>your order total</strong></li>
+            <li>It was sent to <strong>MA***N F.</strong></li>
+            <li>Your name or number shows as the sender</li>
+            <li>It is a screenshot, not a photo of another screen</li>
+          </ol>
+          <div class="foot-note">These are the exact five reasons a receipt gets sent back, so none of them should catch you out.</div>
+        </div>
+
+        <div class="ord-field">
+          <label>Receipt screenshot</label>
+          <div class="upload-field">
+            <input type="file" id="fReceipt" accept="image/*">
+            <label for="fReceipt" class="file-btn">Choose File</label>
+            <span class="file-name" id="fileName">No file chosen</span>
+          </div>
+        </div>
+
+        <div class="agree-row">
+          <input type="checkbox" id="fAgree">
+          <span>By sending this order I am trusting Reux Lan to pilot my account and accept full accountability for it. Orders are non-refundable once sent, and rank pilot service is device-locked and non-transferable.</span>
+        </div>
+
+        <ul class="validate-list">
+          <li id="valPlan"><span class="diamond"></span> Select a rank / plan</li>
+          <li id="valName"><span class="diamond"></span> Enter your full name</li>
+          <li id="valUid"><span class="diamond"></span> Enter your CODM UID</li>
+          <li id="valIgn"><span class="diamond"></span> Enter your IGN</li>
+          <li id="valReceipt"><span class="diamond"></span> Attach your payment receipt</li>
+        </ul>
+
+        <button class="send-order-btn" id="btnSend" disabled>Send Order</button>
+
+      </div>
+    </div>
+
+    <div class="receipt-output" id="receiptOutput">
+      <div class="section-head" style="margin-top:40px;margin-bottom:20px">
+        <span class="section-tag">Your Receipt</span>
+        <h2 class="section-title" style="font-size:28px">Order ready to send.</h2>
+        <p class="section-desc">Download a clean PNG copy for your records.</p>
+      </div>
+
+      <div class="receipt-stage">
+        <div class="receipt" id="receipt">
+          <span class="corner-bl"></span>
+          <span class="corner-br"></span>
+          <div class="rcpt-head">
+            <div class="rcpt-brand-icon">R</div>
+            <div class="rcpt-brand-name">Reux Lan</div>
+          </div>
+          <div class="rcpt-divider"></div>
+          <div class="rcpt-status" id="rcptStatus">Payment Received</div>
+          <div class="rcpt-ref" id="rcptRef">RL-00000000-0000</div>
+          <table class="rcpt-table">
+            <thead><tr><th>Qty</th><th>Item</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td id="rcptItem">—</td><td id="rcptAmount">PHP 0</td></tr>
+            </tbody>
+          </table>
+          <div class="rcpt-total">
+            <div class="lbl">Total paid</div>
+            <div class="val" id="rcptTotal">PHP 0</div>
+          </div>
+          <div class="rcpt-meta">
+            <div><div class="k">Buyer</div><div class="v" id="rcptBuyer">—</div></div>
+            <div><div class="k">Method</div><div class="v" id="rcptMethod">GCash</div></div>
+            <div><div class="k">Date</div><div class="v" id="rcptDate">—</div></div>
+            <div><div class="k">Status</div><div class="v" id="rcptStatusText">Paid in full</div></div>
+          </div>
+          <div class="rcpt-footer">
+            <div class="left">
+              <strong>Keep this receipt. Quote the reference for any support.</strong>
+              CODM Garena Internal
+            </div>
+            <div class="right">Telegram</div>
+          </div>
+        </div>
+        <div class="receipt-tools">
+          <button class="btn btn-primary" id="btnDownload">Download Receipt</button>
+          <button class="btn btn-ghost" id="btnResend">Open Platform</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="view" id="view-info">
+  <section style="padding-top:140px">
+    <div class="section-head">
+      <span class="section-tag">Info</span>
+      <h2 class="section-title">Reach Reux Lan.</h2>
+      <p class="section-desc">All official channels. Tap any card to open it directly.</p>
+    </div>
+
+    <div class="info-socials">
+      <a class="social-card" href="https://t.me/reuxlan" target="_blank" rel="noopener">
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.5 2.7 11.7c-1 .4-1 1.8.1 2.2l4.8 1.5 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 5 3.7c.8.6 1.9.1 2.1-.8l3.2-15c.2-1-.7-1.9-1.8-1.5zM9.5 14.3l-.4 4.3-1.3-4.1 9.7-6.1-8 5.9z"/></svg>
+        </div>
+        <div>
+          <div class="name">Telegram</div>
+          <div class="handle">Direct message</div>
+        </div>
+      </a>
+
+      <a class="social-card" href="https://wa.me/639913652057" target="_blank" rel="noopener">
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.79.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.16.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.16 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.22-.17-.47-.29z"/></svg>
+        </div>
+        <div>
+          <div class="name">WhatsApp</div>
+          <div class="handle">Direct message</div>
+        </div>
+      </a>
+
+      <a class="social-card" href="https://www.tiktok.com/@kyrah.baddie?_r=1&_t=ZS-9CNSBKV2e9Q" target="_blank" rel="noopener">
+        <div class="social-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+        </div>
+        <div>
+          <div class="name">TikTok</div>
+          <div class="handle">View profile</div>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="bottom-nav" id="bottomNav">
+  <button data-view="home" class="active">
+    <svg viewBox="0 0 24 24"><path d="M12 3 3 11h3v9h5v-6h2v6h5v-9h3z"/></svg>
+    HOME
+  </button>
+  <button data-view="pricing">
+    <svg viewBox="0 0 24 24"><path d="M12 2 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>
+    PRICING
+  </button>
+  <button data-view="order" class="cta">
+    <svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.2 14.8h9.6l2.7-6.8H6.2L5.5 6H2v2h2.2l2.4 8.2z"/></svg>
+    ORDER
+  </button>
+  <button data-view="info">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>
+    INFO
+  </button>
+</div>
+
+<script>
+const views = document.querySelectorAll('.view');
+const allViewButtons = document.querySelectorAll('[data-view]');
+function switchView(name){
+  views.forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  allViewButtons.forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+allViewButtons.forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+document.querySelectorAll('[data-goto]').forEach(el => {
+  el.addEventListener('click', (e) => { e.preventDefault(); switchView(el.dataset.goto); });
+});
+
+const loader = document.getElementById('loader');
+const MIN_MS = 1400;
+const start = performance.now();
+function hideLoader(){
+  const wait = Math.max(0, MIN_MS - (performance.now() - start));
+  setTimeout(() => loader.classList.add('hide'), wait);
+}
+if (document.readyState === 'complete') hideLoader();
+else { window.addEventListener('load', hideLoader); setTimeout(hideLoader, 4000); }
+
+document.querySelectorAll('.yr').forEach(el => el.textContent = new Date().getFullYear());
+
+let selectedPlan = null;
+let lastOrder = null;
+const $ = id => document.getElementById(id);
+
+const PLATFORMS = {
+  telegram: { label: 'Telegram', handle: 'Direct message', url: 'https://t.me/reuxlan' },
+  whatsapp: { label: 'WhatsApp', handle: 'Direct message', url: 'https://wa.me/639913652057' },
+  tiktok:   { label: 'TikTok',   handle: 'View profile',   url: 'https://www.tiktok.com/@kyrah.baddie?_r=1&_t=ZS-9CNSBKV2e9Q' }
+};
+
+document.querySelectorAll('#planPicker .plan-opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('#planPicker .plan-opt').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    selectedPlan = { name: opt.dataset.plan, price: parseInt(opt.dataset.price, 10) };
+    $('orderTotal').textContent = '₱' + selectedPlan.price;
+    $('cartStatus').textContent = '1 item in cart — ' + selectedPlan.name;
+    updateValidation();
+  });
+});
+
+document.querySelectorAll('[data-plan]').forEach(btn => {
+  if (btn.classList.contains('plan-opt')) return;
+  btn.addEventListener('click', () => {
+    selectedPlan = { name: btn.dataset.plan, price: parseInt(btn.dataset.price, 10) };
+    $('orderTotal').textContent = '₱' + selectedPlan.price;
+    $('cartStatus').textContent = '1 item in cart — ' + selectedPlan.name;
+    document.querySelectorAll('#planPicker .plan-opt').forEach(o => {
+      o.classList.toggle('selected', o.dataset.plan === selectedPlan.name);
+    });
+    updateValidation();
+    switchView('order');
+  });
+});
+
+$('payGcash').addEventListener('click', () => {
+  $('payGcash').classList.toggle('selected');
+  $('gcashPanel').classList.toggle('open');
+});
+
+$('btnCopyNumber').addEventListener('click', async () => {
+  const ok = await copyText('09913652057');
+  const btn = $('btnCopyNumber');
+  btn.textContent = ok ? 'COPIED!' : 'COPY FAILED';
+  setTimeout(() => btn.textContent = 'COPY NUMBER', 1600);
+});
+
+function updateValidation(){
+  const name = $('fName').value.trim();
+  const uid  = $('fUid').value.trim();
+  const ign  = $('fIgn').value.trim();
+  const file = $('fReceipt').files[0];
+  const agree = $('fAgree').checked;
+  const ready = !!(selectedPlan && name && uid && ign && file && agree);
+
+  $('valPlan').classList.toggle('done', !!selectedPlan);
+  $('valName').classList.toggle('done', !!name);
+  $('valUid').classList.toggle('done', !!uid);
+  $('valIgn').classList.toggle('done', !!ign);
+  $('valReceipt').classList.toggle('done', !!file);
+
+  $('btnSend').classList.toggle('ready', ready);
+  $('btnSend').disabled = !ready;
+}
+
+['fName','fUid','fIgn'].forEach(id => $(id).addEventListener('input', updateValidation));
+$('fAgree').addEventListener('change', updateValidation);
+$('fReceipt').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  $('fileName').textContent = f ? f.name : 'No file chosen';
+  $('fileName').classList.toggle('chosen', !!f);
+  updateValidation();
+});
+
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta); return ok;
+  }
+}
+
+function makeRef(){
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `RL-${stamp}-${rand}`;
+}
+function fmtDate(d){
+  return d.toLocaleString('en-US', {
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true
+  });
+}
+
+function dispatchToPlatform(platKey, msg){
+  if (platKey === 'telegram'){
+    window.open('https://t.me/reuxlan?text=' + encodeURIComponent(msg), '_blank');
+  } else if (platKey === 'whatsapp'){
+    window.open('https://wa.me/639913652057?text=' + encodeURIComponent(msg), '_blank');
+  } else if (platKey === 'tiktok'){
+    window.open('https://www.tiktok.com/@kyrah.baddie?_r=1&_t=ZS-9CNSBKV2e9Q', '_blank');
+  }
+}
+
+$('btnSend').addEventListener('click', async () => {
+  const name = $('fName').value.trim();
+  const uid  = $('fUid').value.trim();
+  const ign  = $('fIgn').value.trim();
+  const note = $('fNote').value.trim();
+  const platKey = $('fPlatform').value;
+  const plat = PLATFORMS[platKey];
+  const plan = selectedPlan;
+  const ref = makeRef();
+  const date = fmtDate(new Date());
+  const receiptFile = $('fReceipt').files[0];
+  const receiptName = receiptFile ? receiptFile.name : 'receipt.png';
+
+  lastOrder = { planName: plan.name, price: plan.price, name, uid, ign, note, platKey, platform: plat, ref, date, receiptName };
+
+  const msg = [
+    'REUX LAN — ORDER',
+    '--------------------------------',
+    'Plan    : ' + plan.name,
+    'Price   : PHP ' + plan.price,
+    'Name    : ' + name,
+    'UID     : ' + uid,
+    'IGN     : ' + ign,
+    note ? ('Note    : ' + note) : null,
+    'Method  : GCash',
+    'Ref     : ' + ref,
+    'Date    : ' + date,
+    'Receipt : ' + receiptName + ' (attached next)',
+    '--------------------------------',
+    'Sent via ' + plat.label
+  ].filter(Boolean).join('\n');
+
+  await copyText(msg);
+
+  $('rcptRef').textContent = ref;
+  $('rcptItem').textContent = plan.name;
+  $('rcptAmount').textContent = 'PHP ' + plan.price;
+  $('rcptTotal').textContent = 'PHP ' + plan.price;
+  $('rcptDate').textContent = date;
+  $('rcptBuyer').textContent = name + ' · ' + ign;
+  $('rcptMethod').textContent = 'GCash';
+  $('rcptStatus').textContent = 'Payment Received';
+  $('rcptStatusText').textContent = 'Paid in full';
+
+  $('receiptOutput').classList.add('show');
+  $('receiptOutput').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  dispatchToPlatform(platKey, msg);
+});
+
+$('btnResend').addEventListener('click', async () => {
+  if (!lastOrder){ alert('Place an order first.'); return; }
+  dispatchToPlatform(lastOrder.platKey, buildOrderText(lastOrder));
+});
+
+function buildOrderText(o){
+  return [
+    'REUX LAN — ORDER',
+    'Plan: ' + o.planName + ' — PHP ' + o.price,
+    'Name: ' + o.name,
+    'UID: ' + o.uid,
+    'IGN: ' + o.ign,
+    o.note ? ('Note: ' + o.note) : null,
+    'Method: GCash',
+    'Ref: ' + o.ref,
+    'Date: ' + o.date,
+    'Receipt: ' + o.receiptName + ' (attached next)'
+  ].filter(Boolean).join('\n');
+}
+
+$('btnDownload').addEventListener('click', () => {
+  if (!lastOrder){ alert('Place an order first.'); return; }
+  renderReceiptPNG(lastOrder);
+});
+
+function renderReceiptPNG(order){
+  const W = 900, H = 1180;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#050505'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle = '#161616'; ctx.lineWidth = 2; ctx.strokeRect(24,24,W-48,H-48);
+
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  const b = 34, pad = 40;
+  ctx.beginPath(); ctx.moveTo(pad,pad+b); ctx.lineTo(pad,pad); ctx.lineTo(pad+b,pad); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-pad-b,pad); ctx.lineTo(W-pad,pad); ctx.lineTo(W-pad,pad+b); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad,H-pad-b); ctx.lineTo(pad,H-pad); ctx.lineTo(pad+b,H-pad); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W-pad-b,H-pad); ctx.lineTo(W-pad,H-pad); ctx.lineTo(W-pad,H-pad-b); ctx.stroke();
+
+  ctx.fillStyle = '#fff'; roundRect(ctx, W/2-28, 70, 56, 56, 14); ctx.fill();
+  ctx.fillStyle = '#050505'; ctx.font = '900 32px Arial Black, Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('R', W/2, 99);
+
+  ctx.fillStyle = '#fff'; ctx.font = '900 30px Arial Black, Arial, sans-serif';
+  ctx.fillText('REUX LAN', W/2, 170);
+
+  ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(70,210); ctx.lineTo(W-70,210); ctx.stroke();
+  ctx.save(); ctx.translate(W/2,210); ctx.rotate(Math.PI/4);
+  ctx.fillStyle = '#fff'; ctx.fillRect(-5,-5,10,10); ctx.restore();
+
+  ctx.fillStyle = '#c9c9c9'; ctx.font = '700 16px Inter, Segoe UI, sans-serif';
+  ctx.fillText('P A Y M E N T   R E C E I V E D', W/2, 258);
+
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+  const refW = 340, refH = 52;
+  roundRect(ctx, W/2-refW/2, 288, refW, refH, 4); ctx.stroke();
+  ctx.fillStyle = '#e8e8e8'; ctx.font = '400 20px Courier New, monospace';
+  ctx.fillText(order.ref, W/2, 315);
+
+  const left = 70, right = W - 70;
+  ctx.fillStyle = '#7a7a7a'; ctx.font = '700 13px Inter, Segoe UI, sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('Q T Y', left, 390); ctx.fillText('I T E M', left+70, 390);
+  ctx.textAlign = 'right'; ctx.fillText('A M O U N T', right, 390);
+
+  ctx.strokeStyle = '#2a2a2a'; ctx.beginPath(); ctx.moveTo(left,404); ctx.lineTo(right,404); ctx.stroke();
+
+  ctx.fillStyle = '#cfcfcf'; ctx.font = '400 18px Courier New, monospace';
+  ctx.textAlign = 'left'; ctx.fillText('01', left, 440);
+  ctx.fillStyle = '#fff'; ctx.font = '700 20px Inter, Segoe UI, sans-serif';
+  ctx.fillText(order.planName, left+70, 440);
+  ctx.textAlign = 'right'; ctx.font = '700 20px Inter, Segoe UI, sans-serif';
+  ctx.fillText('PHP ' + order.price, right, 440);
+
+  ctx.strokeStyle = '#141414'; ctx.beginPath(); ctx.moveTo(left,462); ctx.lineTo(right,462); ctx.stroke();
+
+  const tY = 490, tH = 92;
+  ctx.fillStyle = '#0d0d0d'; ctx.fillRect(left,tY,right-left,tH);
+  ctx.fillStyle = '#fff'; ctx.fillRect(left,tY,4,tH);
+  ctx.strokeStyle = '#1a1a1a'; ctx.strokeRect(left,tY,right-left,tH);
+  ctx.fillStyle = '#7a7a7a'; ctx.font = '700 13px Inter, Segoe UI, sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('T O T A L   P A I D', left+26, tY+40);
+  ctx.fillStyle = '#fff'; ctx.font = '900 40px Courier New, monospace';
+  ctx.textAlign = 'right'; ctx.fillText('PHP ' + order.price, right-26, tY+58);
+
+  const mY = 620, col1 = left, col2 = W/2 + 10;
+  function meta(x,y,k,v){
+    ctx.fillStyle = '#7a7a7a'; ctx.font = '700 12px Inter, Segoe UI, sans-serif';
+    ctx.textAlign = 'left'; ctx.fillText(k, x, y);
+    ctx.fillStyle = '#f0f0f0'; ctx.font = '600 18px Inter, Segoe UI, sans-serif';
+    ctx.fillText(v, x, y+26);
+  }
+  meta(col1, mY, 'B U Y E R', order.name + ' · ' + order.ign);
+  meta(col2, mY, 'M E T H O D', 'GCash');
+  meta(col1, mY+80, 'U I D', order.uid);
+  meta(col2, mY+80, 'D A T E', order.date);
+  meta(col1, mY+160, 'S T A T U S', 'Paid in full');
+  meta(col2, mY+160, 'P L A T F O R M', order.platform.label);
+
+  ctx.strokeStyle = '#141414'; ctx.beginPath(); ctx.moveTo(left,H-130); ctx.lineTo(right,H-130); ctx.stroke();
+
+  ctx.fillStyle = '#8a8a8a'; ctx.font = '400 14px Inter, Segoe UI, sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('Keep this receipt. Quote the reference for any support.', left, H-95);
+  ctx.fillStyle = '#6a6a6a'; ctx.font = '400 13px Inter, Segoe UI, sans-serif';
+  ctx.fillText('CODM Garena Internal', left, H-68);
+
+  ctx.fillStyle = '#fff'; ctx.font = '700 16px Inter, Segoe UI, sans-serif';
+  ctx.textAlign = 'right'; ctx.fillText('Telegram', right, H-80);
+
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = `reuxlan-receipt-${order.ref}.png`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
